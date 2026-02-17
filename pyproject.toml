@@ -1,15 +1,14 @@
 [project]
 name = "paper-search"
-version = "0.1.0"
-description = "MCP server for searching academic papers and fetching BibTeX citations"
+version = "0.2.0"
+description = "CLI and agent skills for searching academic papers and fetching BibTeX citations"
 requires-python = ">=3.10"
 dependencies = [
-    "mcp[cli]>=1.2.0",
     "httpx>=0.27.0",
 ]
 
 [project.scripts]
-paper-search = "paper_search.server:main"
+paper-search = "paper_search.cli:main"
 
 [build-system]
 requires = ["hatchling"]

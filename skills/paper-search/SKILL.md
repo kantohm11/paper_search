@@ -6,44 +6,43 @@ user_invocable: false
 
 # Paper Search
 
-You have access to three MCP tools for academic paper search:
+You have access to a paper search CLI with three commands. Run them via Bash using `uv --directory PLUGIN_ROOT run paper-search <command>`.
 
-## Tools
+## Commands
 
-### search_papers
-Search for papers across databases. Choose the source based on the field:
+### search
+Search for papers across databases.
 
-- **inspire** (default): Best for high-energy physics (hep-th, hep-ph, hep-lat), mathematical physics (math-ph), gravity (gr-qc), and astrophysics (astro-ph). Supports INSPIRE/SPIRES query syntax.
-- **arxiv**: Broad preprint coverage. Good for condensed matter (cond-mat), quantum info (quant-ph), and mathematics (math). Use natural language queries.
-- **semantic_scholar**: Cross-disciplinary. Good for finding papers by citation count or when you need papers outside physics/math.
+```bash
+uv --directory PLUGIN_ROOT run paper-search search "QUERY" --source SOURCE
+```
 
-### get_bibtex
-Fetch BibTeX citations. Accepts arXiv IDs, DOIs, or INSPIRE record numbers. Always tries INSPIRE first for the best-formatted BibTeX with proper cite keys, then falls back to constructing BibTeX from metadata.
+Choose the source based on the field:
+- **inspire** (default): High-energy physics, mathematical physics, gravity, astrophysics. Supports SPIRES query syntax.
+- **arxiv**: Broad preprint coverage. Condensed matter, quantum info, mathematics.
+- **semantic_scholar**: Cross-disciplinary. Good for citation counts and non-physics papers.
 
-### get_paper_details
-Retrieve full metadata for a specific paper by its identifier.
+### bibtex
+Fetch BibTeX citations. Accepts arXiv IDs, DOIs, or INSPIRE record numbers.
 
-## INSPIRE Query Syntax Tips
+```bash
+uv --directory PLUGIN_ROOT run paper-search bibtex "IDENTIFIER"
+```
 
-INSPIRE supports a powerful search syntax:
+### details
+Retrieve full metadata for a specific paper.
 
-- Author search: `a witten` or `a maldacena, j.`
-- Title search: `t topological phases`
-- arXiv category: `arxiv_category:hep-th`
-- Journal: `j jhep` or `j phys.rev.lett.`
-- Date ranges: `de 2023 and du 2024` (earliest date from/until)
-- Combine: `a witten and t string and de 2020`
-- Exact author: `ea witten, edward`
-- Citation count: `topcite 500+` (papers with 500+ citations)
+```bash
+uv --directory PLUGIN_ROOT run paper-search details "IDENTIFIER" --source SOURCE
+```
 
-## When to Use Each Source
+## Quick Reference
 
-| Need | Recommended Source |
-|------|-------------------|
-| HEP theory papers | inspire |
-| BibTeX citations | get_bibtex (auto-routes to INSPIRE) |
-| Condensed matter | arxiv |
-| Cross-field search | semantic_scholar |
-| Citation counts | inspire or semantic_scholar |
-| Recent preprints | arxiv (most up-to-date) |
-| Math papers | arxiv |
+| Need | Command |
+|------|---------|
+| Find HEP papers | `search "QUERY" --source inspire` |
+| Find CS/ML papers | `search "QUERY" --source semantic_scholar` |
+| Get BibTeX | `bibtex "ARXIV_ID_OR_DOI"` |
+| Get full metadata | `details "IDENTIFIER"` |
+| Recent preprints | `search "QUERY" --source arxiv` |
+| Most cited | `search "QUERY" --sort mostcited` |

@@ -1,5 +1,0 @@
-{
-  "name": "paper-search",
-  "description": "Search academic papers and fetch BibTeX citations from INSPIRE-HEP, arXiv, and Semantic Scholar",
-  "version": "0.1.0"
-}
