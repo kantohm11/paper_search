@@ -111,3 +111,51 @@ async def test_get_paper_not_found():
     )
     paper = await s2.get_paper("9999.99999")
     assert paper is None
+
+
+@pytest.mark.asyncio
+@respx.mock
+async def test_search_sends_api_key_header():
+    route = respx.get(f"{s2.BASE_URL}/paper/search").mock(
+        return_value=httpx.Response(200, json=SEARCH_RESPONSE)
+    )
+    await s2.search("attention", api_key="test-key-123")
+    assert route.called
+    request = route.calls.last.request
+    assert request.headers["x-api-key"] == "test-key-123"
+
+
+@pytest.mark.asyncio
+@respx.mock
+async def test_search_no_api_key_header_when_none():
+    route = respx.get(f"{s2.BASE_URL}/paper/search").mock(
+        return_value=httpx.Response(200, json={"data": []})
+    )
+    await s2.search("attention")
+    assert route.called
+    request = route.calls.last.request
+    assert "x-api-key" not in request.headers
+
+
+@pytest.mark.asyncio
+@respx.mock
+async def test_get_paper_sends_api_key_header():
+    route = respx.get(f"{s2.BASE_URL}/paper/ARXIV:2401.12345").mock(
+        return_value=httpx.Response(200, json=PAPER_RESPONSE)
+    )
+    await s2.get_paper("2401.12345", api_key="test-key-456")
+    assert route.called
+    request = route.calls.last.request
+    assert request.headers["x-api-key"] == "test-key-456"
+
+
+@pytest.mark.asyncio
+@respx.mock
+async def test_get_paper_no_api_key_header_when_none():
+    route = respx.get(f"{s2.BASE_URL}/paper/ARXIV:2401.12345").mock(
+        return_value=httpx.Response(200, json=PAPER_RESPONSE)
+    )
+    await s2.get_paper("2401.12345")
+    assert route.called
+    request = route.calls.last.request
+    assert "x-api-key" not in request.headers

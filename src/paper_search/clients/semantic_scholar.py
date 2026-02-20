@@ -1,7 +1,7 @@
 """Semantic Scholar API client.
 
 API docs: https://api.semanticscholar.org/api-docs/
-Rate limit: 100 requests per second (unauthenticated).
+Rate limit: 100 requests per second (unauthenticated), 1 per second (authenticated).
 """
 
 from __future__ import annotations
@@ -76,6 +76,7 @@ async def search(
     query: str,
     max_results: int = 10,
     sort: str = "",
+    api_key: str | None = None,
 ) -> list[PaperResult]:
     """Search Semantic Scholar for papers.
 
@@ -83,6 +84,7 @@ async def search(
         query: Search query string.
         max_results: Maximum number of results (1-100).
         sort: Sort field — "citationCount", "year", or "" for relevance.
+        api_key: Optional Semantic Scholar API key for authenticated access.
     """
     await _rate_limit()
 
@@ -101,7 +103,11 @@ async def search(
         if sort in sort_map:
             params["sort"] = sort_map[sort]
 
-    async with httpx.AsyncClient(timeout=30) as client:
+    headers = {}
+    if api_key:
+        headers["x-api-key"] = api_key
+
+    async with httpx.AsyncClient(timeout=30, headers=headers) as client:
         resp = await client.get(f"{BASE_URL}/paper/search", params=params)
         resp.raise_for_status()
         data = resp.json()
@@ -110,12 +116,15 @@ async def search(
     return [_parse_paper(p) for p in papers]
 
 
-async def get_paper(identifier: str) -> PaperResult | None:
+async def get_paper(
+    identifier: str, api_key: str | None = None
+) -> PaperResult | None:
     """Fetch a single paper by ID.
 
     Args:
         identifier: Semantic Scholar paper ID, DOI (prefix with "DOI:"),
                     arXiv ID (prefix with "ARXIV:"), or other supported format.
+        api_key: Optional Semantic Scholar API key for authenticated access.
     """
     await _rate_limit()
 
@@ -130,7 +139,11 @@ async def get_paper(identifier: str) -> PaperResult | None:
     else:
         paper_id = identifier
 
-    async with httpx.AsyncClient(timeout=30) as client:
+    headers = {}
+    if api_key:
+        headers["x-api-key"] = api_key
+
+    async with httpx.AsyncClient(timeout=30, headers=headers) as client:
         resp = await client.get(
             f"{BASE_URL}/paper/{paper_id}", params={"fields": _FIELDS}
         )
